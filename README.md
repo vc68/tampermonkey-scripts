@@ -18,7 +18,7 @@
 | 虎牙净化 · 免登录最高画质 | 1.1.0 | 虎牙全站去广告 + 拦 PCDN + 免登录最高画质 + 自动剧场模式 + 黑屏看门狗 | [安装](https://raw.githubusercontent.com/vc68/tampermonkey-scripts/main/huya-clean.user.js) |
 | 豆包 / Dola 下载最新图片组 | 4.1.0 | 对最新已完成图片组执行下载（旧版走菜单、新版走悬停下载按钮） | [安装](https://raw.githubusercontent.com/vc68/tampermonkey-scripts/main/doubao-dola-download-latest-images.user.js) |
 | 通义千问自动切换 Qwen4-Max | 6.0 | 仅当不是 Qwen4-Max 时自动切换，带重试上限与成功校验 | [安装](https://raw.githubusercontent.com/vc68/tampermonkey-scripts/main/qwen-auto-switch-max.user.js) |
-| ChatGPT 自动关闭「文件仅添加到聊天」弹窗 | 1.0.0 | 上传文件触发存储不足提示时自动点击关闭，菜单可开关 | [安装](https://raw.githubusercontent.com/vc68/tampermonkey-scripts/main/chatgpt-dismiss-storage-dialog.user.js) |
+| ChatGPT 自动关闭「文件仅添加到聊天」弹窗 | 1.0.1 | 上传文件触发存储不足提示时自动点击关闭，菜单可开关 | [安装](https://raw.githubusercontent.com/vc68/tampermonkey-scripts/main/chatgpt-dismiss-storage-dialog.user.js) |
 
 ## 更新机制
 

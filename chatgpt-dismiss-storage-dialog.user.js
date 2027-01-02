@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT 自动关闭「文件仅添加到聊天」弹窗
 // @namespace    https://github.com/vc68
-// @version      1.0.0
+// @version      1.0.1
 // @description  上传文件触发「文件仅添加到聊天 / 剩余存储空间不足，无法保存此文件」弹窗时自动点掉关闭按钮
 // @author       vc68
 // @match        https://chatgpt.com/*
@@ -11,6 +11,7 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @grant        GM_unregisterMenuCommand
 // @run-at       document-start
 // ==/UserScript==
 
@@ -18,16 +19,46 @@
   'use strict';
 
   const KEY = 'chatgpt_dismiss_storage_dialog_enabled';
-  let enabled = GM_getValue(KEY, true) !== false;
+  const MENU_ENABLED = '已启用：自动关闭存储不足弹窗（点击停用）';
+  const MENU_DISABLED = '已停用：自动关闭存储不足弹窗（点击启用）';
 
-  GM_registerMenuCommand(
-    () => (enabled ? '已启用：自动关闭存储不足弹窗（点击停用）' : '已停用：自动关闭存储不足弹窗（点击启用）'),
-    () => {
-      enabled = !enabled;
-      GM_setValue(KEY, enabled);
-      if (enabled) dismiss();
+  let enabled = true;
+  try {
+    enabled = GM_getValue(KEY, true) !== false;
+  } catch (e) {
+    enabled = true;
+  }
+
+  // 注意：Tampermonkey 的 GM_registerMenuCommand 只接受字符串标题，
+  // 传函数会抛 "invalid name"，并导致整个脚本在启动阶段中断（弹窗监听根本挂不上）。
+  // 因此菜单标题必须用固定字符串，切换状态时先注销旧项再重新注册。
+  let menuCaption = null;
+  function registerMenu() {
+    if (typeof GM_registerMenuCommand !== 'function') return;
+    const caption = enabled ? MENU_ENABLED : MENU_DISABLED;
+    try {
+      if (menuCaption && typeof GM_unregisterMenuCommand === 'function') {
+        GM_unregisterMenuCommand(menuCaption);
+      }
+    } catch (e) {
+      // ignore
     }
-  );
+    try {
+      GM_registerMenuCommand(caption, () => {
+        enabled = !enabled;
+        try {
+          GM_setValue(KEY, enabled);
+        } catch (e) {
+          // ignore
+        }
+        registerMenu();
+        if (enabled) dismiss();
+      });
+      menuCaption = caption;
+    } catch (e) {
+      menuCaption = null;
+    }
+  }
 
   // 只匹配这个特定提示弹窗，避免误关「管理存储空间」或其他对话框
   const DIALOG_TEXT =
@@ -92,6 +123,9 @@
     // 兜底：偶尔弹窗内容异步填充，轮询确保不漏
     setInterval(dismiss, 400);
     dismiss();
+
+    // 菜单注册放在最后：即使菜单 API 出问题，也不影响自动关闭的核心逻辑
+    registerMenu();
   }
 
   if (document.readyState === 'loading') {
